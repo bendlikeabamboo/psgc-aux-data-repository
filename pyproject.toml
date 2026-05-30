@@ -1,0 +1,15 @@
+[project]
+name = "psgc-aux-data-repository"
+version = "0.1.0"
+description = "Supplementary PSGC data (correspondence codes, old names, city class, income classification, urban/rural, population, status) sourced from official PSA releases."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "click>=8.1.7",
+    "openpyxl>=3.1.5",
+    "pandas>=3.0.3",
+    "pyyaml>=6.0.3",
+]
+
+[project.scripts]
+psgc-aux-data = "psgc_aux_data_repository.cli:cli"
