@@ -6,6 +6,8 @@ import os
 import re
 from pathlib import Path
 
+from typing import cast
+
 import pandas as pd
 
 PSGC_ID_COL_CANDIDATES = ["10-digit PSGC", "Code"]
@@ -69,18 +71,24 @@ def _find_urban_rural_col(columns: list[str]) -> str | None:
 
 
 def zero_pad_psgc_id(series: pd.Series) -> pd.Series:
-    return series.apply(
-        lambda val: str(int(val)).zfill(10) if pd.notna(val) else None
+    return cast(
+        pd.Series,
+        series.apply(lambda val: str(int(val)).zfill(10) if pd.notna(val) else None),
     )
 
 
 def clean_string(series: pd.Series) -> pd.Series:
-    return series.apply(
-        lambda val: (
-            str(val).strip()
-            if pd.notna(val) and str(val).strip() != "" and str(val).strip().lower() != "nan"
-            else None
-        )
+    return cast(
+        pd.Series,
+        series.apply(
+            lambda val: (
+                str(val).strip()
+                if pd.notna(val)
+                and str(val).strip() != ""
+                and str(val).strip().lower() != "nan"
+                else None
+            )
+        ),
     )
 
 
@@ -95,16 +103,22 @@ def clean_int(series: pd.Series) -> pd.Series:
         if not digits:
             return None
         return int(digits)
-    return series.apply(_to_int)
+
+    return cast(pd.Series, series.apply(_to_int))
 
 
 def normalize_income(series: pd.Series) -> pd.Series:
-    return series.apply(
-        lambda val: (
-            re.sub(r"\s+", " ", str(val).strip())
-            if pd.notna(val) and str(val).strip() != "" and str(val).strip().lower() != "nan"
-            else None
-        )
+    return cast(
+        pd.Series,
+        series.apply(
+            lambda val: (
+                re.sub(r"\s+", " ", str(val).strip())
+                if pd.notna(val)
+                and str(val).strip() != ""
+                and str(val).strip().lower() != "nan"
+                else None
+            )
+        ),
     )
 
 
@@ -120,7 +134,8 @@ def normalize_urban_rural(series: pd.Series) -> pd.Series:
         if s.upper() == "R":
             return "R"
         return s
-    return series.apply(_norm)
+
+    return cast(pd.Series, series.apply(_norm))
 
 
 def parse_release(directory: Path) -> list[dict]:
@@ -151,8 +166,12 @@ def parse_release(directory: Path) -> list[dict]:
     result["correspondence_code"] = zero_pad_psgc_id(df[corr_col]) if corr_col else None
     result["old_names"] = clean_string(df[old_names_col]) if old_names_col else None
     result["city_class"] = clean_string(df[city_class_col]) if city_class_col else None
-    result["income_classification"] = normalize_income(df[income_col]) if income_col else None
-    result["urban_rural"] = normalize_urban_rural(df[urban_rural_col]) if urban_rural_col else None
+    result["income_classification"] = (
+        normalize_income(df[income_col]) if income_col else None
+    )
+    result["urban_rural"] = (
+        normalize_urban_rural(df[urban_rural_col]) if urban_rural_col else None
+    )
     result["population"] = clean_int(df[pop_col]) if pop_col else None
     result["status"] = clean_string(df[status_col]) if status_col else None
 

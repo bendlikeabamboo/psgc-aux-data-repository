@@ -19,21 +19,23 @@ def cli():
     "--input",
     "-i",
     "input_path",
-    type=click.Path(exists=True),
+    type=click.Path(exists=True, path_type=Path),
     required=True,
     help="Input directory (containing PSGC release subdirectories) or a single release directory",
 )
 @click.option(
     "--output",
     "-o",
-    type=click.Path(file_okay=False),
+    type=click.Path(file_okay=False, path_type=Path),
     default=".",
     help="Output directory (default: current directory)",
 )
-@click.option("--all", "all_dates", is_flag=True, help="Parse all releases in the input directory")
-def parse(input_path: str, output: str, all_dates: bool):
-    input_path = Path(input_path).resolve()
-    output_path = Path(output).resolve()
+@click.option(
+    "--all", "all_dates", is_flag=True, help="Parse all releases in the input directory"
+)
+def parse(input_path: Path, output: Path, all_dates: bool):
+    input_path = input_path.resolve()
+    output_path = output.resolve()
 
     if all_dates:
         dates = parse_all(input_path, output_path)

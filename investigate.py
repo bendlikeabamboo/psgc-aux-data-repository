@@ -4,16 +4,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from psgc_aux_data_repository.parser import _find_datafile, SKIP_DATES
+from psgc_aux_data_repository.parser import _find_datafile
 
 
 def investigate(input_base: Path) -> None:
     import os
 
     dates = sorted(
-        d
-        for d in os.listdir(input_base)
-        if os.path.isdir(os.path.join(input_base, d))
+        d for d in os.listdir(input_base) if os.path.isdir(os.path.join(input_base, d))
     )
 
     for date in dates:
